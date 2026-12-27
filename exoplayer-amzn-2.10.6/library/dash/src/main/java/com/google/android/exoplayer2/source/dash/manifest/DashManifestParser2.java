@@ -363,6 +363,7 @@ public class DashManifestParser2 {
         String baseUrl = mediaFormat.getUrl();
         String label = mediaFormat.getQualityLabel();
         boolean isDrc = mediaFormat.isDrc();
+        boolean isVb = mediaFormat.isVb();
         long lastModified = Helpers.parseLong(mediaFormat.getLmt());
         String drmSchemeType = null;
         ArrayList<SchemeData> drmSchemeDatas = new ArrayList<>();
@@ -383,6 +384,7 @@ public class DashManifestParser2 {
                         selectionFlags,
                         codecs,
                         isDrc,
+                        isVb,
                         lastModified);
 
         SegmentBase segmentBase = null;
@@ -402,11 +404,7 @@ public class DashManifestParser2 {
     }
 
     private RepresentationInfo parseRepresentation(MediaSubtitle sub) {
-        // In the language the video was made in: the main role, the alternate one for the auto-generated subtitles, as
-        // SabrManifestParser's (see MediaSubtitle#isOriginal, MediaSubtitle#isOriginalAuto). Not a default selection: ExoPlayer would
-        // show it by itself when the app selects none. An auto-dub's transcript: the dub role (see MediaSubtitle#isAutoDub).
-        int roleFlags = C.ROLE_FLAG_SUBTITLE | (sub.isOriginal() ? C.ROLE_FLAG_MAIN : 0) | (sub.isOriginalAuto() ? C.ROLE_FLAG_ALTERNATE : 0)
-                | (sub.isAutoDub() ? C.ROLE_FLAG_DUB : 0);
+        int roleFlags = C.ROLE_FLAG_SUBTITLE;
         int selectionFlags = 0;
         //String id = String.valueOf(mId++);
         // keep mId incrementing, but use vssId as id to make it unique and more meaningful
@@ -423,6 +421,7 @@ public class DashManifestParser2 {
         String baseUrl = sub.getBaseUrl();
         String label = null;
         boolean isDrc = false;
+        boolean isVb = false;
         long lastModified = Format.NO_VALUE;
         String drmSchemeType = null;
         ArrayList<SchemeData> drmSchemeDatas = new ArrayList<>();
@@ -445,6 +444,7 @@ public class DashManifestParser2 {
                         selectionFlags,
                         codecs,
                         isDrc,
+                        isVb,
                         lastModified);
 
         SegmentBase segmentBase = new SingleSegmentBase();
@@ -493,6 +493,7 @@ public class DashManifestParser2 {
             @C.SelectionFlags int selectionFlags,
             String codecs,
             boolean isDrc,
+            boolean isVb,
             long lastModified) {
         String sampleMimeType = getSampleMimeType(containerMimeType, codecs);
         if (sampleMimeType != null) {
@@ -528,6 +529,7 @@ public class DashManifestParser2 {
                         roleFlags,
                         language,
                         isDrc,
+                        isVb,
                         lastModified);
             } else if (mimeTypeIsRawText(sampleMimeType)) {
                 return Format.createTextContainerFormat(
